@@ -18,7 +18,10 @@ type ShopState = {
   cart: CartItem[];
   cartCount: number;
   cartTotal: number;
-  addToCart: (product: Product, opts?: { size?: string; colour?: string; qty?: number }) => void;
+  addToCart: (
+    product: Product,
+    opts?: { size?: string | undefined; colour?: string | undefined; qty?: number | undefined },
+  ) => void;
   updateQty: (key: string, qty: number) => void;
   removeFromCart: (key: string) => void;
   clearCart: () => void;
