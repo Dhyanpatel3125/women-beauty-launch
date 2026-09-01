@@ -55,8 +55,8 @@ export const COLOURS: ColourOption[] = [
   { name: "Peach", hex: "#E8B79B" },
 ];
 
-const c = (...names: string[]) =>
-  names.map((n) => COLOURS.find((x) => x.name === n) ?? COLOURS[0]);
+const c = (...names: string[]): ColourOption[] =>
+  names.map((n) => COLOURS.find((x) => x.name === n) ?? { name: n, hex: "#F1E7D6" });
 
 export const products: Product[] = [
   {
