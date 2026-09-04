@@ -141,20 +141,33 @@ export function Navbar({ overlay = false }: { overlay?: boolean }) {
                     to="/collections/$slug"
                     params={{ slug: item.slug }}
                     onClick={() => setMenuOpen(false)}
-                    className="font-display text-2xl"
+                    className="group flex w-fit items-center gap-3 font-display text-2xl transition-[color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:translate-x-2 hover:text-accent focus-visible:translate-x-2 focus-visible:text-accent focus-visible:outline-none"
                   >
+                    <span className="h-px w-0 bg-accent transition-[width] duration-300 group-hover:w-5 group-focus-visible:w-5" />
                     {item.label}
                   </Link>
                 ))}
               </div>
               <div className="mt-auto flex flex-col gap-3 border-t border-border pt-6 text-[0.7rem] tracking-[0.2em] uppercase">
-                <Link to="/about" onClick={() => setMenuOpen(false)}>
+                <Link
+                  to="/about"
+                  onClick={() => setMenuOpen(false)}
+                  className="w-fit transition-[color,transform] duration-300 hover:translate-x-1 hover:text-accent focus-visible:text-accent focus-visible:outline-none"
+                >
                   Our Story
                 </Link>
-                <Link to="/wishlist" onClick={() => setMenuOpen(false)}>
+                <Link
+                  to="/wishlist"
+                  onClick={() => setMenuOpen(false)}
+                  className="w-fit transition-[color,transform] duration-300 hover:translate-x-1 hover:text-accent focus-visible:text-accent focus-visible:outline-none"
+                >
                   Wishlist
                 </Link>
-                <Link to="/contact" onClick={() => setMenuOpen(false)}>
+                <Link
+                  to="/contact"
+                  onClick={() => setMenuOpen(false)}
+                  className="w-fit transition-[color,transform] duration-300 hover:translate-x-1 hover:text-accent focus-visible:text-accent focus-visible:outline-none"
+                >
                   Contact
                 </Link>
               </div>
