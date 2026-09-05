@@ -11,7 +11,7 @@ import catTwoPiece from "@/assets/cat-twopiece.jpg";
 import catFestive from "@/assets/cat-festive.jpg";
 import { CategoryCard } from "@/components/CategoryCard";
 import { ProductCard } from "@/components/ProductCard";
-import { MaskReveal, Reveal, luxeEase } from "@/components/Reveal";
+import { Reveal, luxeEase } from "@/components/Reveal";
 import { products } from "@/data/products";
 
 export const Route = createFileRoute("/")({
@@ -214,17 +214,17 @@ function Home() {
 
       {/* SLIDE 04 — THE STORY */}
       <section className="mx-auto grid max-w-[1500px] items-center gap-12 px-5 py-20 lg:grid-cols-2 lg:gap-20 lg:px-10 lg:py-32">
-        <MaskReveal className="overflow-hidden">
+        <div className="overflow-hidden">
           <img
             src={storyImg}
             alt="Woman in cream linen kurti seated by a sunlit window — the Women Beauty story"
             width={1008}
             height={1264}
-            loading="lazy"
+            loading="eager"
             decoding="async"
             className="aspect-4/5 w-full object-cover"
           />
-        </MaskReveal>
+        </div>
 
         <div>
           <Reveal>
