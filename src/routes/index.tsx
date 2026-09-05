@@ -220,7 +220,7 @@ function Home() {
             alt="Woman in cream linen kurti seated by a sunlit window — the Women Beauty story"
             width={1008}
             height={1264}
-            loading="lazy"
+            loading="eager"
             decoding="async"
             className="aspect-4/5 w-full object-cover"
           />
