@@ -6,6 +6,7 @@ import { FilterPanel } from "@/components/FilterPanel";
 import { ProductGrid } from "@/components/ProductGrid";
 import { Reveal } from "@/components/Reveal";
 import { collections, getCollection, getCollectionProducts } from "@/data/products";
+import { useLiveProducts } from "@/lib/use-inventory";
 import {
   activeFilterCount,
   applyFilters,
@@ -43,7 +44,8 @@ export const Route = createFileRoute("/collections/$slug")({
 function CollectionPage() {
   const { slug } = Route.useParams();
   const collection = getCollection(slug) ?? collections[0]!;
-  const base = useMemo(() => getCollectionProducts(collection.slug), [collection.slug]);
+  const catalogue = useMemo(() => getCollectionProducts(collection.slug), [collection.slug]);
+  const { items: base, ready } = useLiveProducts(catalogue);
   const [filters, setFilters] = useState<Filters>(emptyFilters);
   const [sort, setSort] = useState<SortKey>("featured");
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -73,7 +75,10 @@ function CollectionPage() {
       </Reveal>
 
       <div className="mt-10 flex items-center justify-between gap-4 border-y border-border py-4">
-        <p className="eyebrow">{items.length} pieces</p>
+        <p className="eyebrow">
+          {items.length} pieces
+          {ready ? " · live stock" : ""}
+        </p>
         <div className="flex items-center gap-5">
           <button
             type="button"

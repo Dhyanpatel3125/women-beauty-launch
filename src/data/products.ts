@@ -35,7 +35,11 @@ export type Product = {
   description: string;
   tags: Array<"new" | "best" | "trending">;
   inStock: boolean;
+  /** Live values from the inventory backend, when loaded. */
+  stockTotal?: number;
+  stockBySize?: Array<{ size: string; stock: number }>;
 };
+
 
 export const SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
 

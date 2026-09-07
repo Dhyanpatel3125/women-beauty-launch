@@ -5,8 +5,9 @@ import { ProductGallery } from "@/components/ProductGallery";
 import { RecommendationCarousel } from "@/components/RecommendationCarousel";
 import { ReviewSection } from "@/components/ReviewSection";
 import { SizeGuide } from "@/components/SizeGuide";
-import { formatINR, getProduct, products } from "@/data/products";
+import { formatINR, getProduct, products, SIZES } from "@/data/products";
 import { useShop } from "@/lib/shop-store";
+import { LOW_STOCK_THRESHOLD, useLiveProduct } from "@/lib/use-inventory";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/products/$slug")({
@@ -38,9 +39,12 @@ export const Route = createFileRoute("/products/$slug")({
 function ProductPage() {
   const { slug } = Route.useParams();
   const navigate = useNavigate();
-  const product = getProduct(slug)!;
+  const { product } = useLiveProduct(getProduct(slug)!);
   const { addToCart, toggleWishlist, isWishlisted } = useShop();
   const [size, setSize] = useState("M");
+  const stockFor = (s: string) => product.stockBySize?.find((v) => v.size === s)?.stock;
+  const selectedStock = stockFor(size);
+  const activeSize = product.sizes.includes(size) ? size : (product.sizes[0] ?? size);
   const [colour, setColour] = useState(product.colours[0]!.name);
   const [qty, setQty] = useState(1);
   const [pincode, setPincode] = useState("");
@@ -139,27 +143,38 @@ function ProductPage() {
           <div className="mt-8">
             <div className="flex items-center justify-between">
               <p className="eyebrow">
-                Size · <span className="text-foreground">{size}</span>
+                Size · <span className="text-foreground">{activeSize}</span>
               </p>
               <SizeGuide />
             </div>
             <div className="mt-3 flex flex-wrap gap-2.5">
-              {product.sizes.map((s) => (
+              {SIZES.map((s) => {
+                const left = stockFor(s);
+                const soldOut = left === 0;
+                return (
                 <button
                   key={s}
                   type="button"
+                  disabled={soldOut}
                   onClick={() => setSize(s)}
                   className={cn(
                     "min-w-12 border px-4 py-3 text-xs tracking-[0.12em] transition-colors",
                     size === s
                       ? "border-foreground bg-foreground text-primary-foreground"
                       : "border-border hover:border-foreground/50",
+                    soldOut && "cursor-not-allowed text-muted-foreground line-through opacity-50",
                   )}
                 >
                   {s}
                 </button>
-              ))}
+                );
+              })}
             </div>
+            {typeof selectedStock === "number" && selectedStock > 0 && selectedStock <= LOW_STOCK_THRESHOLD && (
+              <p className="mt-3 text-xs tracking-[0.12em] text-accent uppercase">
+                Only {selectedStock} left in size {size}
+              </p>
+            )}
             <p className="mt-3 text-xs text-muted-foreground">
               {product.fit}. Model is 5'7" and wears a size S.
             </p>
@@ -184,7 +199,7 @@ function ProductPage() {
             <button
               type="button"
               disabled={!product.inStock}
-              onClick={() => addToCart(product, { size, colour, qty })}
+              onClick={() => addToCart(product, { size: activeSize, colour, qty })}
               className="flex-1 bg-foreground py-4 text-[0.65rem] tracking-[0.28em] text-primary-foreground uppercase transition-colors hover:bg-accent disabled:opacity-40"
             >
               Add to Cart
@@ -193,7 +208,7 @@ function ProductPage() {
               type="button"
               disabled={!product.inStock}
               onClick={() => {
-                addToCart(product, { size, colour, qty });
+                addToCart(product, { size: activeSize, colour, qty });
                 navigate({ to: "/checkout" });
               }}
               className="flex-1 border border-foreground/25 py-4 text-[0.65rem] tracking-[0.28em] uppercase transition-colors hover:bg-secondary disabled:opacity-40"
