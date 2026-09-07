@@ -14,7 +14,59 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      inventory_products: {
+        Row: {
+          mrp: number
+          price: number
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          mrp: number
+          price: number
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          mrp?: number
+          price?: number
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      inventory_stock: {
+        Row: {
+          id: string
+          product_slug: string
+          size: string
+          stock: number
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          product_slug: string
+          size: string
+          stock?: number
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          product_slug?: string
+          size?: string
+          stock?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_stock_product_slug_fkey"
+            columns: ["product_slug"]
+            isOneToOne: false
+            referencedRelation: "inventory_products"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
