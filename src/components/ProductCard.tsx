@@ -3,6 +3,7 @@ import { Heart, Star } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { formatINR, type Product } from "@/data/products";
+import { LOW_STOCK_THRESHOLD } from "@/lib/use-inventory";
 import { useShop } from "@/lib/shop-store";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +13,13 @@ export function ProductCard({ product, priority = false }: { product: Product; p
   const saved = isWishlisted(product.slug);
   const discount = Math.round(((product.mrp - product.price) / product.mrp) * 100);
   const second = product.images[1] ?? product.images[0]!;
+  const quickSize = product.sizes.includes("M") ? "M" : (product.sizes[0] ?? "M");
+  const low =
+    product.inStock &&
+    typeof product.stockTotal === "number" &&
+    product.stockTotal <= LOW_STOCK_THRESHOLD
+      ? product.stockTotal
+      : null;
 
   return (
     <div
@@ -57,6 +65,11 @@ export function ProductCard({ product, priority = false }: { product: Product; p
               Sold out
             </span>
           )}
+          {low !== null && (
+            <span className="absolute inset-x-0 bottom-0 bg-accent/90 py-2 text-center text-[0.6rem] tracking-[0.25em] text-primary-foreground uppercase">
+              Only {low} left
+            </span>
+          )}
         </div>
       </Link>
 
@@ -83,7 +96,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
         >
           <button
             type="button"
-            onClick={() => addToCart(product, { size: "M", colour: product.colours[0]?.name })}
+            onClick={() => addToCart(product, { size: quickSize, colour: product.colours[0]?.name })}
             className="w-full bg-background/95 py-3 text-[0.65rem] tracking-[0.25em] uppercase backdrop-blur-sm transition-colors hover:bg-foreground hover:text-primary-foreground"
           >
             Quick Add
@@ -127,7 +140,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
         </div>
         <button
           type="button"
-          onClick={() => addToCart(product, { size: "M", colour: product.colours[0]?.name })}
+          onClick={() => addToCart(product, { size: quickSize, colour: product.colours[0]?.name })}
           disabled={!product.inStock}
           className="mt-4 w-full border border-foreground/20 py-2.5 text-[0.65rem] tracking-[0.25em] uppercase transition-colors hover:bg-foreground hover:text-primary-foreground disabled:opacity-40 sm:hidden"
         >
