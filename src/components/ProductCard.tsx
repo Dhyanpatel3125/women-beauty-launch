@@ -14,12 +14,11 @@ export function ProductCard({ product, priority = false }: { product: Product; p
   const discount = Math.round(((product.mrp - product.price) / product.mrp) * 100);
   const second = product.images[1] ?? product.images[0]!;
   const quickSize = product.sizes.includes("M") ? "M" : (product.sizes[0] ?? "M");
+  const scarcest = (product.stockBySize ?? [])
+    .filter((v) => v.stock > 0)
+    .sort((a, b) => a.stock - b.stock)[0];
   const low =
-    product.inStock &&
-    typeof product.stockTotal === "number" &&
-    product.stockTotal <= LOW_STOCK_THRESHOLD
-      ? product.stockTotal
-      : null;
+    product.inStock && scarcest && scarcest.stock <= LOW_STOCK_THRESHOLD ? scarcest : null;
 
   return (
     <div
@@ -67,7 +66,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           )}
           {low !== null && (
             <span className="absolute inset-x-0 bottom-0 bg-accent/90 py-2 text-center text-[0.6rem] tracking-[0.25em] text-primary-foreground uppercase">
-              Only {low} left
+              Only {low.stock} left in {low.size}
             </span>
           )}
         </div>
